@@ -1,5 +1,6 @@
 ---
 import archivo from '../assets/fonts/archivo.woff2?url';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <!doctype html>
 <html lang="en">
@@ -8,7 +9,16 @@ import archivo from '../assets/fonts/archivo.woff2?url';
     <meta name="viewport" content="width=device-width" />
     <title>Ounce86</title>
     <meta name="description" content="Ounce86 runs x86 Linux and Windows programs on Switch 2. Coming soon." />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content="Ounce86" />
+    <meta property="og:description" content="Runs x86 Linux and Windows programs on Switch 2. Coming soon." />
+    <meta property="og:image" content={new URL('preview.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
@@ -27,11 +37,11 @@ import archivo from '../assets/fonts/archivo.woff2?url';
   :root{color-scheme:light dark;--bg:light-dark(#e8e9e9,#161717);--ink:light-dark(#141414,#eceded);--dim:light-dark(#55585a,#a4a8aa);--edge:light-dark(#8b6816,#f0cd76)}
   *{box-sizing:border-box;margin:0}
   body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:max(4vw,16px);background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
-  main{margin-block:auto}
-  h1{font-size:26.4vw;font-stretch:78%;font-weight:750;line-height:.8;letter-spacing:-.015em;margin-left:-.035em;white-space:nowrap}
-  .row{margin-top:clamp(28px,4.5vw,72px);border-top:6px solid var(--ink);padding-top:clamp(16px,2vw,28px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px}
-  .lead,.soon{font-size:clamp(23px,2.5vw,38px);line-height:1.2;font-stretch:88%;font-weight:500}
+  main{width:min(100%,620px);margin:auto;container-type:inline-size}
+  h1{font-size:28.6cqw;font-stretch:78%;font-weight:750;line-height:.8;letter-spacing:-.015em;margin-left:-.035em;white-space:nowrap}
+  .row{margin-top:clamp(24px,5.5cqw,34px);border-top:5px solid var(--ink);padding-top:18px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px}
+  .lead,.soon{font-size:23px;line-height:1.25;font-stretch:88%;font-weight:500}
   .lead{max-width:14em;text-wrap:balance}
   .soon::before{content:"";display:inline-block;width:1.1em;height:.5em;margin-right:.45em;border:2px solid var(--edge);background:#d8a93c}
-  footer{font-size:15px;color:var(--dim)}
+  footer{width:min(100%,620px);margin-inline:auto;font-size:15px;color:var(--dim)}
 </style>
