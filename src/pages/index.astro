@@ -1,0 +1,37 @@
+---
+import archivo from '../assets/fonts/archivo.woff2?url';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Ounce86</title>
+    <meta name="description" content="Ounce86 runs x86 Linux and Windows programs on Switch 2. Coming soon." />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <main>
+      <h1>Ounce86</h1>
+      <div class="row">
+        <p class="lead">Runs x86 Linux and Windows programs on Switch 2.</p>
+        <p class="soon">Coming soon</p>
+      </div>
+    </main>
+    <footer>Not affiliated with Nintendo.</footer>
+  </body>
+</html>
+<style is:global>
+  @font-face{font-family:Archivo;src:url(../assets/fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+  :root{color-scheme:light dark;--bg:light-dark(#e8e9e9,#161717);--ink:light-dark(#141414,#eceded);--dim:light-dark(#55585a,#a4a8aa);--edge:light-dark(#8b6816,#f0cd76)}
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:max(4vw,16px);background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+  main{margin-block:auto}
+  h1{font-size:26.4vw;font-stretch:78%;font-weight:750;line-height:.8;letter-spacing:-.015em;margin-left:-.035em;white-space:nowrap}
+  .row{margin-top:clamp(28px,4.5vw,72px);border-top:6px solid var(--ink);padding-top:clamp(16px,2vw,28px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px 48px}
+  .lead,.soon{font-size:clamp(23px,2.5vw,38px);line-height:1.2;font-stretch:88%;font-weight:500}
+  .lead{max-width:14em;text-wrap:balance}
+  .soon::before{content:"";display:inline-block;width:1.1em;height:.5em;margin-right:.45em;border:2px solid var(--edge);background:#d8a93c}
+  footer{font-size:15px;color:var(--dim)}
+</style>
