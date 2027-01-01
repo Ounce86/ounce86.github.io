@@ -1,0 +1,6 @@
+---
+// AV1 first, H.264 for browsers without it (older Safari).
+interface Props { id: string }
+const at = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}clips/${Astro.props.id}`;
+---
+<source src={`${at}.av1.mp4`} type={'video/mp4; codecs="av01.0.08M.08"'} /><source src={`${at}.mp4`} type="video/mp4" />

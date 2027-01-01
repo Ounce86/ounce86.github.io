@@ -1,0 +1,15 @@
+---
+// The o86 monogram, "level" version. How it moves is in styles/logo.css.
+interface Props { class?: string; label?: string }
+const { class: cls, label } = Astro.props;
+---
+<svg class:list={['logo', cls]} viewBox="100 335 800 405" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <g class="logo-rig">
+    <path class="logo-o" fill-rule="evenodd" d="M172 335L336 335A24 24 0 0 1 360 359L360 504L384 528L352 560L352 716A24 24 0 0 1 328 740L184 740A84 84 0 0 1 100 656L100 407A72 72 0 0 1 172 335ZM230 471A66 66 0 1 0 230 603A66 66 0 1 0 230 471Z" />
+    <path class="logo-86" fill-rule="evenodd" d="M456 335L562 335A72 72 0 0 1 630 383A72 72 0 0 1 698 335L824 335A72 72 0 0 1 896 407L896 446L808 446A44 44 0 0 0 720 446L720 518C734 494 762 484 798 484L812 484A88 88 0 0 1 900 572L900 656A84 84 0 0 1 816 740L706 740A84 84 0 0 1 630 692A84 84 0 0 1 554 740L460 740A84 84 0 0 1 376 656L376 570L418 528L384 494L384 407A72 72 0 0 1 456 335ZM507 398A44 44 0 1 0 507 486A44 44 0 1 0 507 398ZM505 570A52 52 0 1 0 505 674A52 52 0 1 0 505 570ZM766 570A52 52 0 1 0 766 674A52 52 0 1 0 766 570Z" />
+    <g class="logo-spark">
+      <circle cx="401" cy="528" r="28" stroke-width="3.5" opacity=".55" />
+      <path d="M401 476V492M401 564V580M362 489L374 501M428 555L440 567M440 489L428 501M374 555L362 567" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,106 @@
+---
+import Page from '../layouts/Page.astro';
+import Sources from '../components/Sources.astro';
+import { games, benchmarks, playing, day } from '../data/results';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const FULL = 60; // a full bar, in fps: faster games would make all others look thin
+const stores = ['Steam', 'Epic', 'GOG', 'Ubisoft', 'Rockstar', 'Linux', 'Other'].filter((s) => games.some((g) => g.store === s));
+---
+<Page page="compatibility" title="Games tested with ounce86" description={`${games.length} games tested with ounce86 on Switch 2, ${playing.length} of them playable, with frame rates, settings and the fixes they needed.`}>
+  <section class="band title">
+    <h1>{playing.length} of {games.length} tested games play</h1>
+    <p>Each frame rate is from the day the game was tested, usually in its opening part. ounce86 changes quickly, so a game may run differently now. Clocks are noted where we know them. Benchmarks are <a href="#benchmarks">below</a>, stores are under <a id="stores" href={`${base}launchers/`}>Launchers</a>.</p>
+    <p>Until 31 December 2026 games were tested at 720p, and some heavy ones with a lower internal resolution. Since then some are also tested at 1080p. Some games stop at 60 or 30 fps because of their own limit or vsync, not because the console can’t go faster.</p>
+  </section>
+
+  <section class="band list-band">
+    <form class="filters" id="filters" role="search">
+      <label class="grow">Find a game<input id="q" type="search" autocomplete="off" placeholder="Portal, Unity, Direct3D 9" /></label>
+      <label>Status<select id="status"><option value="">All</option><option value="plays">Plays</option><option value="not-yet">Not yet</option></select></label>
+      <label>From<select id="store"><option value="">Anywhere</option>{stores.map((s) => <option>{s}</option>)}</select></label>
+      <label>Sort by<select id="sort"><option value="new">Newest test</option><option value="fps">Frame rate</option><option value="name">Name</option></select></label>
+    </form>
+    <p class="count" id="count" aria-live="polite">{games.length} games</p>
+    <p class="key"><i class="solid"></i>lowest fps <i class="pale"></i>highest, full at 60</p>
+    <div id="games">
+      {games.map((g, i) => (
+        <details id={g.id} class="game" data-i={i} data-name={g.name} data-status={g.status} data-store={g.store} data-fps={g.low ?? -1}
+          data-text={`${g.name} ${g.program} ${g.graphics} ${g.through}`.toLowerCase().replaceAll('\u2011', '-').replaceAll('\u00a0', ' ')}>
+          <summary>
+            <span class="g-name">{g.name}</span>
+            <span class="g-from">{g.store}</span>
+            <span class="g-bar" aria-hidden="true">{g.status === 'plays' && g.low !== undefined && <><i class="pale" style={`width:${Math.min(100, (g.high! / FULL) * 100)}%`}></i><i class="solid" style={`width:${Math.min(100, (g.low / FULL) * 100)}%`}></i></>}</span>
+            <span class="g-fps">{g.status === 'plays' ? (g.fps ? `${g.fps} fps` : 'Not measured') : 'Not yet'}</span>
+            <span class="g-day">{day(g.tested)}</span>
+          </summary>
+          <div class="g-more">
+            {g.clip && <video data-poster={`${base}clips/${g.id}.jpg`} muted loop playsinline preload="none" aria-label={`${g.name} on Switch 2`}><Sources id={g.id} /></video>}
+            <dl>
+              {g.note && <div><dt>Notes</dt><dd>{g.note}</dd></div>}
+              <div><dt>Program</dt><dd>{[g.program, g.graphics].filter(Boolean).join(', ')}{g.resolution && `, ${g.resolution}`}</dd></div>
+              {g.through && <div><dt>Runs through</dt><dd>{g.through}</dd></div>}
+              {g.fixes && <div><dt>Fixes</dt><dd>{g.fixes}</dd></div>}
+            </dl>
+          </div>
+        </details>
+      ))}
+    </div>
+    <p class="none" id="none" hidden>No tested game matches. <button type="button" class="plain" id="reset">Show all games</button></p>
+  </section>
+
+  <section class="band light" id="benchmarks">
+    <div class="head"><h2>Benchmarks</h2></div>
+    <div class="benches">
+      {benchmarks.map((b) => (
+        <article><p class="big">{b.result}</p><h3>{b.name}</h3><p>{b.setup}. {b.note}</p></article>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const box = $('games');
+    const rows = [...box.querySelectorAll<HTMLDetailsElement>('details')];
+    const q = $<HTMLInputElement>('q'), status = $<HTMLSelectElement>('status'), store = $<HTMLSelectElement>('store'), sort = $<HTMLSelectElement>('sort');
+
+    const by: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      new: (a, b) => Number(a.dataset.i) - Number(b.dataset.i),
+      fps: (a, b) => Number(b.dataset.fps) - Number(a.dataset.fps),
+      name: (a, b) => a.dataset.name!.localeCompare(b.dataset.name!, 'en', { numeric: true }),
+    };
+    const filter = () => {
+      const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const r of rows) {
+        const d = r.dataset;
+        const on = words.every((w) => d.text!.includes(w)) && (!status.value || d.status === status.value) && (!store.value || d.store === store.value);
+        r.hidden = !on;
+        if (on) n++;
+      }
+      $('count').textContent = n === 1 ? '1 game' : `${n} games`;
+      $('none').hidden = n > 0;
+    };
+    q.addEventListener('input', filter);
+    status.addEventListener('change', filter);
+    store.addEventListener('change', filter);
+    sort.addEventListener('change', () => box.append(...rows.sort(by[sort.value])));
+    $('filters').addEventListener('submit', (e) => e.preventDefault());
+    $('reset').addEventListener('click', () => { q.value = status.value = store.value = ''; filter(); });
+    filter(); // the browser may have kept what was typed
+
+    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    rows.forEach((r) => r.addEventListener('toggle', () => {
+      const v = r.querySelector('video');
+      if (!v) return;
+      v.poster = v.dataset.poster!;
+      v.controls = still;
+      if (r.open && !still) void v.play().catch(() => {}); else v.pause();
+    }));
+    const jump = () => {
+      const r = rows.find((x) => x.id === decodeURIComponent(location.hash.slice(1)));
+      if (r) { r.hidden = false; r.open = true; r.scrollIntoView({ block: 'center' }); }
+    };
+    addEventListener('hashchange', jump);
+    jump();
+  </script>
+</Page>

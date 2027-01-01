@@ -1,0 +1,25 @@
+---
+import Page from '../layouts/Page.astro';
+const list = [
+  { name: 'Steam', state: 'Works', ok: true, text: ['Valve’s own client, fetched and installed at the first start. Sign in with the QR code, install games, and they show up in ounce86’s menu by name. Starting one from there skips the library and comes back to ounce86 afterwards.', 'Big Picture works with the controller and reaches Home in about 70 seconds on later starts. The graphics chip now draws Steam’s pages, so moving around in it is far smoother: about 33 frames a second, up from 5.', 'ounce86’s menu also has a Steam library of its own, with covers. It downloads games through Valve’s SteamCMD, without opening the heavy client.'], limit: 'The client is heavy: it takes most of the console’s memory, and the store pages are best left alone for now.' },
+  { name: 'Epic Games', state: 'Works', ok: true, text: ['A library of our own, built on Legendary, without Epic’s heavy launcher. Sign in by scanning a QR code, browse your games by cover, see the size before you install, and watch the download as it goes.', 'Games that need Ubisoft Connect, like Rayman Legends, are installed and started through it.'], limit: 'Some games ask you to approve the sign‑in again. The QR code for that appears over the game.' },
+  { name: 'Rockstar Games', state: 'Works', ok: true, text: ['Rockstar’s launcher installs, updates and stays signed in. Games install from it, and a download that breaks off carries on at the next start. Red Dead Redemption 2 starts from it, in story mode.'], limit: 'It takes about two and a half minutes to start and answers clicks late, and Red Dead Redemption 2 is still slow. Online play isn’t supported.' },
+  { name: 'Ubisoft Connect', state: 'Works', ok: true, text: ['Installs, stays signed in and opens your library. Games you install from it show up in ounce86’s menu by name. Rayman Origins and Rayman Legends both play at 60 fps, and the first level of Watch_Dogs at about 37.', 'Games bought on Epic that need Ubisoft Connect can work too, once the two accounts are linked on Epic’s site. Rayman Legends is one of them.'], limit: 'Only these three games have been tried so far, and the open city of Watch_Dogs not yet: its first level already fills nearly all of the console’s memory. Rayman Origins takes about three minutes to reach its title. The launcher answers clicks late.' },
+  { name: 'Battle.net', state: 'In progress', ok: false, text: ['Installs and reaches the login page.'], limit: 'Nothing after the login page has been tried yet.' },
+];
+---
+<Page page="launchers" title="Launchers on ounce86" description="Which game stores work with ounce86 on Switch 2: Steam, Epic Games, Rockstar Games, Ubisoft Connect and Battle.net.">
+  <section class="band title">
+    <h1>Launchers</h1>
+    <p>ounce86 fetches each store from the store’s own servers and keeps it in a Windows folder of its own. GOG games need no launcher: copy them to the card.</p>
+  </section>
+  <section class="band stores">
+    {list.map((s) => (
+      <article>
+        <h2>{s.name}</h2>
+        <p class:list={['state', { ok: s.ok }]}>{s.state}</p>
+        <div>{s.text.map((t) => <p>{t}</p>)}<p class="limit">{s.limit}</p></div>
+      </article>
+    ))}
+  </section>
+</Page>

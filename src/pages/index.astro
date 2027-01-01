@@ -1,0 +1,193 @@
+---
+import Page from '../layouts/Page.astro';
+import Logo from '../components/Logo.astro';
+import Sources from '../components/Sources.astro';
+import { games, playing, measured, game } from '../data/results';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const still = (id: string) => `${base}clips/${id}.jpg`;
+
+// The big player: these clips are 960x540. The wall: 512x288. Both lists are in scripts/clips.txt.
+const stage = ['god-of-war', 'sonic-generations', 'superhot', 'skyrim', 'cuphead', 'mirrors-edge', 'dirt-3', 'ghostrunner-demo'].map(game);
+const wall = [
+  'rayman-origins-wine12', 'batman-arkham-city', 'hyper-light-drifter', 'gta-vice-city',
+  'crysis-2', 'celeste', 'borderlands-goty', 'guacamelee-2',
+  'fez', 'tomb-raider-2013', 'frostpunk', 'sonic-cd',
+  'portal-2', 'river-city-girls', 'limbo', 'darksiders',
+  'gta-san-andreas', 'alien-isolation', 'super-meat-boy-forever', 'sleeping-dogs',
+  'another-crabs-treasure', 'rdr2', 'terraria', 'kao-round-2',
+].map(game);
+const short: Record<string, string> = {
+  skyrim: 'Skyrim', 'dirt-3': 'DiRT 3', 'crysis-2': 'Crysis 2', 'gta-vice-city': 'GTA: Vice City', 'gta-san-andreas': 'GTA: San Andreas',
+  'batman-arkham-city': 'Batman: Arkham City', 'sleeping-dogs': 'Sleeping Dogs', darksiders: 'Darksiders', celeste: 'Celeste',
+  'borderlands-goty': 'Borderlands', 'kao-round-2': 'Kao: Round 2',
+};
+const name = (g: { id: string; name: string }) => (short[g.id] ?? g.name).replace(/'/g, '’');
+
+const pairs = [
+  ['x86 code', 'arm64 code, translated by FEXCore'],
+  ['Linux calls', 'Its own versions of them'],
+  ['Windows calls', 'Wine'],
+  ['Direct3D', 'DXVK, vkd3d\u2011proton, or Wine’s own'],
+  ['OpenGL', 'Zink, on the OunceVK driver'],
+  ['Vulkan', 'The OunceVK driver'],
+];
+
+// Grouped by the lowest frame rate noted, so a game is where its slow moments put it.
+const between = (from: number, to: number) => measured.filter((g) => Math.round(g.low!) >= from && Math.round(g.low!) < to);
+const speeds = [
+  { count: between(60, Infinity).length, text: 'games stay at 60 fps or more',
+    known: ['half-life', 'portal', 'celeste', 'dirt-3', 'borderlands-goty', 'rayman-origins-wine12', 'little-nightmares', 'hyper-light-drifter'] },
+  { count: between(30, 60).length, text: 'more stay at 30 fps or more',
+    known: ['sonic-generations', 'cuphead', 'portal-2', 'crysis-2', 'mirrors-edge', 'tomb-raider-2013', 'batman-arkham-city', 'alien-isolation'] },
+  { count: between(0, 30).length, text: 'games drop below 30 fps',
+    known: ['god-of-war', 'skyrim', 'gta-san-andreas', 'another-crabs-treasure', 'just-cause-4', 'rdr2'] },
+].map((s) => ({ ...s, known: s.known.map(game) }));
+const whole = (fps: string) => fps.replace(/\d+\.\d+/g, (n) => String(Math.round(+n)));
+
+const todo = [
+  ['Faster store clients', 'Steam is much smoother now that the graphics chip draws its pages. Ubisoft Connect and Rockstar’s launcher are still slow to start and answer clicks late.'],
+  ['An easier interface', 'ounce86 now has a graphical menu with covers, the Steam and Epic libraries and settings. Changing a game’s setup still happens on plain text pages.'],
+  ['Documentation for other people', 'It is written around one person’s setup. It has to explain installing and using ounce86 to someone new.'],
+  ['A clean first start', 'Nothing has been tried yet the way a new user would, from an empty card.'],
+  ['More games', 'Only part of our Steam, Epic and GOG libraries has been tried. The list keeps growing.'],
+];
+---
+<Page page="home" title="ounce86: x86 games on Switch 2" description={`ounce86 runs x86 Linux and Windows programs on Switch 2. ${playing.length} games play so far. A sneak peek: it isn’t released yet.`}>
+  <section class="hero">
+    <button type="button" class="hero-logo" aria-label="Snap the ounce86 logo together"><Logo class="snap" /></button>
+    <div class="hero-text">
+      <h1>ounce86 runs x86 Linux and Windows programs on Switch 2.</h1>
+      <p>This is a sneak peek. ounce86 isn’t released yet, but {playing.length} games already play, and every clip on this page was recorded on the console.</p>
+      <a class="follow" href="https://x.com/_itsPLK">Follow @_itsPLK on X for news</a>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Gameplay recorded on Switch 2">
+    <div class="screen">
+      <video id="stage-video" poster={still(stage[0].id)} muted playsinline preload="none" aria-label={`${stage[0].name} on Switch 2`}><Sources id={stage[0].id} /></video>
+    </div>
+    <div class="reel">
+      <p class="now" aria-live="polite"><strong id="stage-fps">{stage[0].fps} fps</strong><span id="stage-spec">{stage[0].program}, {stage[0].graphics}</span></p>
+      <ul>
+        {stage.map((g, i) => (
+          <li><button type="button" data-poster={still(g.id)} data-fps={`${g.fps} fps`} data-spec={`${g.program}, ${g.graphics}`} data-name={g.name} aria-pressed={i === 0 ? 'true' : 'false'}>{name(g)}</button></li>
+        ))}
+      </ul>
+      <button type="button" class="plain" data-pause>Pause clips</button>
+    </div>
+  </section>
+
+  <section class="band wall-band">
+    <div class="head">
+      <h2>{playing.length} games play so far</h2>
+      <p>From Steam, Epic, GOG, Ubisoft and Rockstar, plus Linux games. <a href={`${base}compatibility/`}>See all {games.length} tested, with frame rates and fixes</a>. Most were tested by AI agents on a real console, so some details may be wrong.</p>
+    </div>
+    <ul class="wall">
+      {wall.map((g) => (
+        <li><a href={`${base}compatibility/#${g.id}`}>
+          <video data-clip data-poster={still(g.id)} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"><Sources id={g.id} /></video>
+          <span><b>{name(g)}</b> {g.fps} fps</span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="band light">
+    <div class="head">
+      <h2>How it works</h2>
+      <p>A PC program expects a PC. ounce86 answers each thing it asks for with something Switch 2 has.</p>
+    </div>
+    <div class="pairs-head" aria-hidden="true"><span>The program uses</span><span>ounce86 gives it</span></div>
+    <dl class="pairs">
+      {pairs.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+    </dl>
+    <p class="after">Translated code and compiled shaders are kept on the microSD card, so a game’s second start has less to do. ounce86 writes only to the microSD card, never to the console’s own storage.</p>
+  </section>
+
+  <section class="band">
+    <div class="head"><h2>What it does for each game</h2></div>
+    <ul class="features">
+      <li><h3>Your library on the console</h3><p>Sign in to Steam or Epic with a QR code and install your games right on the console. They appear in ounce86’s menu by themselves, with their covers. Games from elsewhere, like GOG, can be copied to the card.</p></li>
+      <li><h3>Settings included</h3><p>Games we have tested bring their own clocks, buttons and fixes. You can change any of it on the console.</p></li>
+      <li><h3>Controls you can remap</h3><p>Any button, stick or combination can be a key or the mouse, for one game or for all, even while you play. Gyro, Joy‑Con mouse, touch and up to four players are built, but not yet tried with real controllers.</p></li>
+      <li><h3>Useful crash reports</h3><p>After a crash, ounce86 tells you what it knows: the missing file, the full memory, the last thing the game did.</p></li>
+    </ul>
+  </section>
+
+  <section class="band light">
+    <div class="head">
+      <h2>How fast games run</h2>
+      <p>The {measured.length} games with a measured frame rate, most of them at 1280×720. Many needed the processor raised from 998 to 1702 MHz. <a href={`${base}compatibility/`}>See every game</a>.</p>
+    </div>
+    <ul class="speeds">
+      {speeds.map((s) => (
+        <li>
+          <h3><b>{s.count}</b> {s.text}</h3>
+          <p>{s.known.map((g) => <><a href={`${base}compatibility/#${g.id}`}>{name(g)} <span>{whole(g.fps)} fps</span></a>{' '}</>)}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="band split">
+    <div>
+      <h2>Before it’s released</h2>
+      <ol class="todo">
+        {todo.map(([h, t]) => <li><h3>{h}</h3><p>{t}</p></li>)}
+      </ol>
+    </div>
+    <div>
+      <h2>What you’ll need</h2>
+      <dl class="needs">
+        <div><dt>Console</dt><dd>A Switch 2 with kaiHEN</dd></div>
+        <div><dt>Storage</dt><dd>A microSD card. Express is recommended</dd></div>
+        <div><dt>Games</dt><dd>Your own copies</dd></div>
+      </dl>
+      <h2 class="runs">What it can run</h2>
+      <dl class="needs">
+        <div><dt>Windows</dt><dd>32‑bit and 64‑bit programs</dd></div>
+        <div><dt>Linux</dt><dd>64‑bit programs</dd></div>
+        <div><dt>Graphics</dt><dd>OpenGL 4.6, Vulkan 1.4, Direct3D 6 to 11</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <script>
+    import { pressable, snap } from '../scripts/logo';
+    import { addClip, isPaused } from '../scripts/clips';
+
+    // Logo: big in the hero, then it snaps into the header once that has scrolled away.
+    const hero = document.querySelector<HTMLElement>('.hero-logo')!;
+    pressable(hero);
+    const mark = document.querySelector('.top .logo')!;
+    new IntersectionObserver(([e]) => {
+      const docked = !e.isIntersecting;
+      if (docked && !document.body.classList.contains('docked')) snap(mark);
+      document.body.classList.toggle('docked', docked);
+    }, { rootMargin: '-64px 0px 0px' }).observe(hero);
+
+    // Big player: goes on to the next game by itself.
+    const video = document.querySelector<HTMLVideoElement>('#stage-video')!;
+    const list = [...document.querySelectorAll<HTMLButtonElement>('.reel li button')];
+    const show = (b: HTMLButtonElement) => {
+      list.forEach((x) => { x.setAttribute('aria-pressed', String(x === b)); x.style.removeProperty('--done'); });
+      video.poster = b.dataset.poster!;
+      const [av1, h264] = video.querySelectorAll('source');
+      av1.src = b.dataset.poster!.replace(/jpg$/, 'av1.mp4');
+      h264.src = b.dataset.poster!.replace(/jpg$/, 'mp4');
+      video.load();
+      video.setAttribute('aria-label', `${b.dataset.name} on Switch 2`);
+      document.querySelector('#stage-fps')!.textContent = b.dataset.fps!;
+      document.querySelector('#stage-spec')!.textContent = b.dataset.spec!;
+      if (!isPaused()) void video.play().catch(() => {});
+    };
+    list.forEach((b) => b.addEventListener('click', () => show(b)));
+    video.addEventListener('ended', () => show(list[(list.findIndex((b) => b.ariaPressed === 'true') + 1) % list.length]));
+    video.addEventListener('timeupdate', () => {
+      const b = list.find((x) => x.ariaPressed === 'true');
+      if (b && video.duration) b.style.setProperty('--done', String(video.currentTime / video.duration));
+    });
+    addClip(video);
+  </script>
+</Page>
